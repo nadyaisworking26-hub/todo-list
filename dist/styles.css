@@ -71,6 +71,7 @@ button:focus-visible { outline: 3px solid rgba(29, 95, 209, .3); outline-offset:
 .delete-task:hover { background: #f4e8e4; color: #a63a22; }
 
 .empty-state { display: grid; justify-items: center; padding: 64px 24px; color: var(--muted); text-align: center; }
+.empty-state[hidden] { display: none; }
 .empty-state svg { margin-bottom: 16px; color: var(--accent-dark); }
 .empty-state strong { color: var(--navy); font-size: 1.125rem; }
 .empty-state p { max-width: 420px; margin: 8px 0 0; }
