@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Минималистичный список задач с локальным сохранением данных.">
+    <title>Список задач</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="src/app.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Планы и фокус</p>
+          <h1>Список задач</h1>
+        </div>
+        <div class="progress-summary" aria-live="polite">
+          <strong id="progress-value">0%</strong>
+          <span>выполнено</span>
+        </div>
+      </header>
+
+      <form class="task-form" id="task-form" novalidate>
+        <div class="field-wrap">
+          <label for="task-input">Новая задача</label>
+          <input id="task-input" name="task" type="text" autocomplete="off" maxlength="500" placeholder="Что нужно сделать?" aria-describedby="input-error">
+          <p class="input-error" id="input-error" role="alert"></p>
+        </div>
+        <button class="add-button" type="submit">Добавить</button>
+      </form>
+
+      <section class="task-panel" aria-labelledby="tasks-heading">
+        <h2 class="visually-hidden" id="tasks-heading">Задачи</h2>
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Фильтр задач">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+            <button class="filter" type="button" data-filter="active" aria-pressed="false">Активные</button>
+            <button class="filter" type="button" data-filter="completed" aria-pressed="false">Выполненные</button>
+          </div>
+          <span id="remaining-count">0 задач осталось</span>
+        </div>
+
+        <div class="storage-message" id="storage-message" role="status" hidden></div>
+        <ul class="task-list" id="task-list"></ul>
+        <div class="empty-state" id="empty-state">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5.5h16a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 24V8A2.5 2.5 0 0 1 8 5.5Z" fill="none" stroke="currentColor"/><path d="m11 16 3 3 7-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong id="empty-title">Задач пока нет</strong>
+          <p id="empty-text">Добавьте первую задачу — она сохранится в этом браузере.</p>
+        </div>
+
+        <footer class="progress-footer">
+          <div class="progress-track" role="progressbar" aria-label="Прогресс выполнения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <span id="progress-detail">Выполнено 0 из 0</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
