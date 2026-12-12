@@ -1,0 +1,7 @@
+{
+  "name": "nadya-todo-list",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node scripts/server.js", "test": "node --test" }
+}
