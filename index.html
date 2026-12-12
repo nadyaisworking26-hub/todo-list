@@ -1,61 +1,19 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Минималистичный список задач с локальным сохранением данных.">
-    <title>Список задач</title>
-    <link rel="stylesheet" href="styles.css">
-    <script type="module" src="src/app.js"></script>
-  </head>
-  <body>
-    <main class="app-shell">
-      <header class="app-header">
-        <div>
-          <p class="eyebrow">Планы и фокус</p>
-          <h1>Список задач</h1>
-        </div>
-        <div class="progress-summary" aria-live="polite">
-          <strong id="progress-value">0%</strong>
-          <span>выполнено</span>
-        </div>
-      </header>
-
-      <form class="task-form" id="task-form" novalidate>
-        <div class="field-wrap">
-          <label for="task-input">Новая задача</label>
-          <input id="task-input" name="task" type="text" autocomplete="off" maxlength="500" placeholder="Что нужно сделать?" aria-describedby="input-error">
-          <p class="input-error" id="input-error" role="alert"></p>
-        </div>
-        <button class="add-button" type="submit">Добавить</button>
-      </form>
-
-      <section class="task-panel" aria-labelledby="tasks-heading">
-        <h2 class="visually-hidden" id="tasks-heading">Задачи</h2>
-        <div class="toolbar">
-          <div class="filters" role="group" aria-label="Фильтр задач">
-            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
-            <button class="filter" type="button" data-filter="active" aria-pressed="false">Активные</button>
-            <button class="filter" type="button" data-filter="completed" aria-pressed="false">Выполненные</button>
-          </div>
-          <span id="remaining-count">0 задач осталось</span>
-        </div>
-
-        <div class="storage-message" id="storage-message" role="status" hidden></div>
-        <ul class="task-list" id="task-list"></ul>
-        <div class="empty-state" id="empty-state">
-          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5.5h16a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 24V8A2.5 2.5 0 0 1 8 5.5Z" fill="none" stroke="currentColor"/><path d="m11 16 3 3 7-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <strong id="empty-title">Задач пока нет</strong>
-          <p id="empty-text">Добавьте первую задачу — она сохранится в этом браузере.</p>
-        </div>
-
-        <footer class="progress-footer">
-          <div class="progress-track" role="progressbar" aria-label="Прогресс выполнения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="progress-bar" id="progress-bar"></div>
-          </div>
-          <span id="progress-detail">Выполнено 0 из 0</span>
-        </footer>
-      </section>
-    </main>
-  </body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Список задач с автоматическим архивом по дням."><title>Daily To-Do</title><link rel="stylesheet" href="styles.css"><script type="module" src="src/app.js"></script></head>
+<body><main class="app-shell">
+  <header class="app-header"><div class="title-block"><h1>Daily To-Do</h1><p class="current-date" id="current-date"></p></div>
+    <svg class="seal seal-header" viewBox="0 0 300 180" role="img" aria-label="Тюлень с блокнотом"><ellipse cx="154" cy="112" rx="88" ry="46" class="seal-white"/><circle cx="214" cy="80" r="44" class="seal-white"/><circle cx="201" cy="75" r="3.5"/><circle cx="226" cy="75" r="3.5"/><path d="M208 86q7 8 14 0M215 79v8M187 87l-27-5M238 87l28-5M83 122c-18 17-39 24-64 23M254 111c25-20 38-17 42 8-15 9-30 6-42-8Z"/><rect x="93" y="94" width="83" height="58" rx="6" class="seal-blue"/><path d="M108 108h48M108 120h36M108 132h43" class="paper-lines"/><path d="M91 96 73 72M68 64l8 3-5 7Z" class="seal-blue"/><path d="M164 39l8-16M181 45l13-12M247 39l8-16" class="spark-lines"/></svg>
+  </header>
+  <nav class="view-tabs" aria-label="Разделы"><button class="view-tab is-active" type="button" data-view="today" aria-pressed="true">Сегодня</button><button class="view-tab" type="button" data-view="archive" aria-pressed="false">Архив</button></nav>
+  <section id="today-view" aria-labelledby="today-heading"><h2 class="visually-hidden" id="today-heading">Задачи на сегодня</h2>
+    <form class="task-form" id="task-form" novalidate><div class="field-wrap"><label class="visually-hidden" for="task-input">Новая задача</label><input id="task-input" name="task" type="text" autocomplete="off" maxlength="500" placeholder="Что нужно сделать?" aria-describedby="input-error"><p class="input-error" id="input-error" role="alert"></p></div><button class="add-button" type="submit">Добавить</button></form>
+    <div class="task-toolbar"><div class="filters" role="group" aria-label="Фильтр задач"><button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button><button class="filter" type="button" data-filter="active" aria-pressed="false">Активные</button><button class="filter" type="button" data-filter="completed" aria-pressed="false">Выполненные</button></div></div>
+    <div class="storage-message" id="storage-message" role="status" hidden></div><ul class="task-list" id="task-list"></ul>
+    <div class="empty-state" id="empty-state"><svg class="seal seal-empty" viewBox="0 0 180 110" aria-hidden="true"><ellipse cx="80" cy="72" rx="60" ry="30" class="seal-white"/><circle cx="126" cy="55" r="30" class="seal-white"/><circle cx="117" cy="51" r="2.8"/><circle cx="134" cy="51" r="2.8"/><path d="M121 60q5 5 10 0M106 62l-19-3M142 62l19-3"/></svg><strong id="empty-title">Задач пока нет</strong><p id="empty-text">Добавьте первую задачу — она сохранится в этом браузере.</p></div>
+    <footer class="progress-footer"><strong id="progress-value">0%</strong><div class="progress-track" role="progressbar" aria-label="Прогресс выполнения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progress-bar"></div></div><span id="remaining-count">0 задач осталось</span><span class="visually-hidden" id="progress-detail">Выполнено 0 из 0</span></footer>
+  </section>
+  <section id="archive-view" aria-labelledby="archive-heading" hidden><div class="archive-header"><div><h2 id="archive-heading">Архив задач</h2><p>История сохраняется автоматически и доступна только для просмотра.</p></div><svg class="seal seal-archive" viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="84" rx="65" ry="34" class="seal-white"/><circle cx="154" cy="62" r="34" class="seal-white"/><circle cx="143" cy="58" r="3"/><circle cx="163" cy="58" r="3"/><path d="M148 68q6 6 12 0M136 70l-22-4M171 70l22-4"/><rect x="49" y="61" width="64" height="50" rx="5" class="archive-box"/><path d="M58 61v-9h45v9M68 78h27"/></svg></div>
+    <div class="month-control"><label for="archive-month">Месяц</label><select id="archive-month"></select></div><div class="archive-empty" id="archive-empty" hidden>За этот месяц задач пока нет.</div><div class="archive-days" id="archive-days"></div>
+  </section>
+</main></body></html>

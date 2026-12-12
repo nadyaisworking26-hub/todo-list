@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STORAGE_KEY, createTask, filterTasks, getStats, loadTasks, normalizeTasks, saveTasks } from "../src/store.js";
-
-test("createTask trims text and keeps special characters", () => assert.deepEqual(createTask("  Купить хлеб <&> ёж  ", "1"), { id: "1", title: "Купить хлеб <&> ёж", completed: false }));
-test("filterTasks supports all filters and duplicate names", () => { const tasks = [{id:"1",title:"A",completed:false},{id:"2",title:"A",completed:true}]; assert.equal(filterTasks(tasks,"all").length,2); assert.equal(filterTasks(tasks,"active").length,1); assert.equal(filterTasks(tasks,"completed").length,1); });
-test("getStats calculates progress", () => assert.deepEqual(getStats([{completed:true},{completed:false},{completed:true}]), {completed:2,remaining:1,total:3,percentage:67}));
-test("storage round trip", () => { const memory = new Map(); const storage = {getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)}; const tasks=[{id:"1",title:"Тест",completed:true}]; assert.equal(saveTasks(storage,tasks),null); assert.equal(memory.has(STORAGE_KEY),true); assert.deepEqual(loadTasks(storage),{tasks,error:null}); });
-test("storage read and write errors are handled", () => { const broken={getItem(){throw Error()},setItem(){throw Error()}}; assert.equal(loadTasks(broken).tasks.length,0); assert.match(loadTasks(broken).error,/восстановить/); assert.match(saveTasks(broken,[]),/сохранить/); });
-test("invalid persisted records are ignored", () => assert.deepEqual(normalizeTasks([null,{id:1,title:"x",completed:false},{id:"1",title:"ok",completed:false}]),[{id:"1",title:"ok",completed:false}]));
+import {STORAGE_KEY,LEGACY_STORAGE_KEY,createTask,filterTasks,getArchiveDays,getDateKey,getMonths,getStats,loadState,normalizeState,saveState} from "../src/store.js";
+const memoryStorage=()=>{const data=new Map();return{data,getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)}};
+test("getDateKey uses local calendar date",()=>assert.equal(getDateKey(new Date(2026,11,12,23,59)),"2026-12-12"));
+test("createTask trims text and keeps special characters",()=>assert.deepEqual(createTask("  Купить <хлеб> & ёж  ","1"),{id:"1",title:"Купить <хлеб> & ёж",completed:false}));
+test("filters support duplicate names",()=>{const tasks=[{id:"1",title:"A",completed:false},{id:"2",title:"A",completed:true}];assert.equal(filterTasks(tasks,"all").length,2);assert.equal(filterTasks(tasks,"active").length,1);assert.equal(filterTasks(tasks,"completed").length,1)});
+test("stats calculate rounded progress",()=>assert.deepEqual(getStats([{completed:true},{completed:false},{completed:true}]),{completed:2,remaining:1,total:3,percentage:67}));
+test("state round trip preserves tasks by day",()=>{const storage=memoryStorage(),state={days:{"2026-12-11":[{id:"1",title:"Тест",completed:true}]}};assert.equal(saveState(storage,state),null);assert.equal(storage.data.has(STORAGE_KEY),true);assert.deepEqual(loadState(storage,"2026-12-12").state,state)});
+test("legacy flat list migrates into current day",()=>{const storage=memoryStorage();storage.data.set(LEGACY_STORAGE_KEY,JSON.stringify([{id:"1",title:"Старая",completed:false}]));const result=loadState(storage,"2026-12-12");assert.equal(result.migrated,true);assert.equal(result.state.days["2026-12-12"].length,1)});
+test("archive excludes today and orders completed first",()=>{const state={days:{"2026-12-12":[{id:"t",title:"Сегодня",completed:false}],"2026-12-11":[{id:"1",title:"Нет",completed:false},{id:"2",title:"Да",completed:true}]}};const days=getArchiveDays(state,"2026-12","2026-12-12");assert.equal(days.length,1);assert.equal(days[0].tasks[0].completed,true)});
+test("months are unique and newest first",()=>assert.deepEqual(getMonths({days:{"2026-11-30":[],"2026-12-01":[]}},"2026-12-12"),["2026-12","2026-11"]));
+test("invalid records are ignored",()=>assert.deepEqual(normalizeState({days:{bad:[],"2026-12-11":[null,{id:"1",title:"ok",completed:false}]}}),{days:{"2026-12-11":[{id:"1",title:"ok",completed:false}]}}));
+test("storage errors are handled",()=>{const broken={getItem(){throw Error()},setItem(){throw Error()}};assert.match(loadState(broken).error,/восстановить/);assert.match(saveState(broken,{days:{}}),/сохранить/)});
