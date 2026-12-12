@@ -1,4 +1,4 @@
-import { createTask, filterTasks, getArchiveDays, getDateKey, getMonths, getStats, loadState, saveState } from "./store.js";
+import { createTask, filterTasks, getArchiveDays, getDateKey, getMonths, getStats, loadState, saveState } from "./store.js?v=2.0.0";
 
 const elements = {
   currentDate: document.querySelector("#current-date"),
